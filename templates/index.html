@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chef Tino — Seu Cozinheiro Virtual</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --terracota:#C4622D; --terracota-dark:#A04E22; --terracota-l:#FAE8DC;
+      --creme:#FDF6EC; --creme-d:#F5E8D0; --verde:#4A7C59; --verde-l:#E8F0EA;
+      --marrom:#3D2B1F; --marrom-l:#6B4C3B; --dourado:#D4A853; --dourado-l:#FDF3DC;
+      --branco:#FFFDF9; --cinza:#F8F4F0; --azul:#2563EB; --azul-l:#DBEAFE;
+      --yt:#FF0000; --gg:#4285F4;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Lato',sans-serif;background:var(--creme);color:var(--marrom);min-height:100vh;}
+
+    /* ── Navbar ── */
+    .navbar{background:var(--marrom);display:flex;align-items:center;justify-content:space-between;padding:.75rem 2rem;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+    .nav-brand{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--dourado);font-style:italic;}
+    .nav-links{display:flex;gap:.5rem;}
+    .nav-btn{background:transparent;border:1px solid rgba(253,246,236,.25);color:rgba(253,246,236,.8);border-radius:8px;padding:.5rem 1rem;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Lato',sans-serif;}
+    .nav-btn:hover,.nav-btn.ativo{background:var(--terracota);border-color:var(--terracota);color:white;}
+    .nav-badge{background:var(--terracota);color:white;border-radius:10px;padding:.1rem .45rem;font-size:.7rem;margin-left:.3rem;display:none;}
+    .nav-badge.visivel{display:inline;}
+
+    /* ── Header ── */
+    .header{background:var(--marrom);position:relative;overflow:hidden;}
+    .header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(196,98,45,.08) 10px,rgba(196,98,45,.08) 20px);}
+    .header-inner{max-width:960px;margin:0 auto;padding:2.5rem 2rem 2rem;text-align:center;position:relative;z-index:1;}
+    .header-tag{display:inline-block;background:var(--terracota);color:white;font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:.3rem .9rem;border-radius:2px;margin-bottom:1rem;}
+    .header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--creme);line-height:1.1;margin-bottom:.5rem;}
+    .header h1 em{color:var(--dourado);font-style:italic;}
+    .header-sub{font-size:.95rem;color:rgba(253,246,236,.6);font-weight:300;}
+    .header-divider{width:50px;height:3px;background:var(--terracota);margin:1.25rem auto 0;}
+
+    /* ── Main layout ── */
+    .main{max-width:960px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+
+    /* ── Cards genéricos ── */
+    .card{background:var(--branco);border:1px solid var(--creme-d);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem;box-shadow:0 2px 12px rgba(61,43,31,.07);}
+    .card-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--creme-d);}
+    .card-header-row h2{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--marrom);}
+    .secao-titulo{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--marrom);margin-bottom:1.25rem;}
+    .secao-titulo span{color:var(--terracota);font-style:italic;}
+
+    /* ── Search ── */
+    .search-label{font-family:'Playfair Display',serif;font-size:1.25rem;display:block;margin-bottom:.4rem;}
+    .search-hint{font-size:.85rem;color:var(--marrom-l);margin-bottom:1.25rem;font-weight:300;}
+    .search-row{display:flex;gap:.875rem;}
+    .search-input{flex:1;padding:.875rem 1.1rem;border:2px solid var(--creme-d);border-radius:10px;font-family:'Lato',sans-serif;font-size:1rem;color:var(--marrom);background:var(--creme);outline:none;transition:border-color .2s;}
+    .search-input:focus{border-color:var(--terracota);background:white;}
+    .search-input::placeholder{color:#B8A090;}
+    .btn-buscar{background:var(--terracota);color:white;border:none;border-radius:10px;padding:.875rem 1.75rem;font-family:'Lato',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;}
+    .btn-buscar:hover{background:var(--terracota-dark);transform:translateY(-1px);}
+    .btn-buscar:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+    .inspiracoes{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem;}
+    .inspiracoes-label{font-size:.75rem;color:var(--marrom-l);font-weight:700;text-transform:uppercase;letter-spacing:.08em;align-self:center;margin-right:.2rem;}
+    .tag{background:var(--creme-d);color:var(--marrom-l);border:1px solid #E0CDB8;border-radius:20px;padding:.3rem .8rem;font-size:.8rem;cursor:pointer;transition:all .15s;}
+    .tag:hover{background:var(--terracota);color:white;border-color:var(--terracota);}
+
+    /* ── Loading ── */
+    .loading{display:none;text-align:center;padding:2.5rem;}
+    .loading.ativo{display:block;}
+    .panela{font-size:2.75rem;animation:balanca 1s ease-in-out infinite alternate;display:inline-block;}
+    @keyframes balanca{from{transform:rotate(-10deg);}to{transform:rotate(10deg);}}
+    .loading p{font-family:'Playfair Display',serif;font-size:1rem;color:var(--marrom-l);font-style:italic;margin-top:.875rem;}
+
+    /* ── Grid sugestões ── */
+    .grid-sugestoes{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-bottom:2rem;}
+    @media(max-width:600px){.grid-sugestoes{grid-template-columns:1fr;}}
+    .card-sugestao{background:var(--branco);border:2px solid var(--creme-d);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s;position:relative;}
+    .card-sugestao::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--terracota);transform:scaleX(0);transition:transform .2s;transform-origin:left;z-index:1;}
+    .card-sugestao:hover{border-color:var(--terracota);transform:translateY(-3px);box-shadow:0 8px 20px rgba(196,98,45,.15);}
+    .card-sugestao:hover::before{transform:scaleX(1);}
+    .card-img{width:100%;height:165px;object-fit:cover;display:block;background:#f0e8d8;}
+    .card-img-placeholder{width:100%;height:165px;background:linear-gradient(135deg,var(--creme-d),var(--creme));display:flex;align-items:center;justify-content:center;font-size:2.75rem;}
+    .card-body{padding:1.1rem;}
+    .card-nome{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--marrom);margin-bottom:.35rem;line-height:1.3;}
+    .card-desc{font-size:.825rem;color:var(--marrom-l);line-height:1.6;margin-bottom:.8rem;}
+    .card-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem;}
+    .meta-tag{background:var(--verde-l);color:var(--verde);font-size:.7rem;font-weight:700;padding:.18rem .5rem;border-radius:5px;}
+    .meta-tag.tempo{background:var(--creme-d);color:var(--marrom-l);}
+    .card-links{display:flex;gap:.4rem;}
+    .btn-link{display:inline-flex;align-items:center;gap:.25rem;padding:.35rem .7rem;border-radius:6px;font-size:.75rem;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:all .15s;}
+    .btn-yt{background:#FFE8E8;color:var(--yt);}
+    .btn-yt:hover{background:var(--yt);color:white;}
+    .btn-gg{background:#E8F0FE;color:var(--gg);}
+    .btn-gg:hover{background:var(--gg);color:white;}
+    .btn-receita{background:var(--terracota);color:white;margin-left:auto;}
+    .btn-receita:hover{background:var(--terracota-dark);}
+
+    /* ── Receita completa ── */
+    .receita-container{background:var(--branco);border-radius:14px;border:1px solid var(--creme-d);overflow:hidden;box-shadow:0 4px 20px rgba(61,43,31,.08);}
+    .receita-hero{position:relative;height:260px;overflow:hidden;}
+    .receita-hero img{width:100%;height:100%;object-fit:cover;}
+    .receita-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(61,43,31,.88) 40%,transparent);display:flex;align-items:flex-end;padding:1.75rem;}
+    .receita-hero h2{font-family:'Playfair Display',serif;font-size:1.6rem;font-style:italic;color:white;line-height:1.2;}
+    .receita-links{display:flex;gap:.625rem;padding:1rem 1.75rem;background:var(--creme);border-bottom:1px solid var(--creme-d);flex-wrap:wrap;align-items:center;}
+    .receita-links-label{font-size:.75rem;font-weight:700;color:var(--marrom-l);text-transform:uppercase;letter-spacing:.08em;margin-right:.2rem;}
+    .btn-link-lg{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.1rem;border-radius:7px;font-size:.82rem;font-weight:700;text-decoration:none;transition:all .2s;}
+    .btn-link-lg.yt{background:#FFE8E8;color:var(--yt);}
+    .btn-link-lg.yt:hover{background:var(--yt);color:white;}
+    .btn-link-lg.gg{background:#E8F0FE;color:var(--gg);}
+    .btn-link-lg.gg:hover{background:var(--gg);color:white;}
+    .receita-corpo{padding:1.75rem 2.25rem;line-height:1.85;}
+    .receita-corpo h2{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--terracota);margin:1.75rem 0 .625rem;padding-bottom:.4rem;border-bottom:1px solid var(--creme-d);}
+    .receita-corpo h2:first-child{margin-top:0;}
+    .receita-corpo p{margin-bottom:.625rem;color:var(--marrom);}
+    .receita-corpo ul,.receita-corpo ol{padding-left:1.4rem;margin-bottom:.875rem;}
+    .receita-corpo li{margin-bottom:.4rem;color:var(--marrom);}
+    .btn-voltar{background:transparent;border:2px solid var(--terracota);color:var(--terracota);border-radius:8px;padding:.65rem 1.35rem;font-family:'Lato',sans-serif;font-weight:700;cursor:pointer;transition:all .2s;margin-bottom:1.25rem;font-size:.875rem;}
+    .btn-voltar:hover{background:var(--terracota);color:white;}
+
+    /* ══════════════════════════════════
+       DIETA BALANCEADA
+    ══════════════════════════════════ */
+    .dieta-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;}
+    .nota-circulo{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:1.6rem;flex-shrink:0;border:4px solid;}
+    .nota-circulo.verde{border-color:var(--verde);color:var(--verde);background:var(--verde-l);}
+    .nota-circulo.amarelo{border-color:#D97706;color:#D97706;background:#FEF3C7;}
+    .nota-circulo.vermelho{border-color:#DC2626;color:#DC2626;background:#FEE2E2;}
+    .nota-circulo span{font-size:.65rem;font-weight:700;opacity:.7;}
+    .dieta-status h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--marrom);}
+    .dieta-status p{color:var(--marrom-l);font-size:.875rem;margin-top:.25rem;}
+
+    .dieta-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.25rem 0;}
+    @media(max-width:600px){.dieta-grid{grid-template-columns:1fr;}}
+
+    .dieta-bloco{border-radius:10px;padding:1rem 1.125rem;}
+    .dieta-bloco.positivo{background:var(--verde-l);border:1px solid #B7D4C0;}
+    .dieta-bloco.atencao{background:#FEF3C7;border:1px solid #FCD34D;}
+    .dieta-bloco h4{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.625rem;}
+    .dieta-bloco.positivo h4{color:var(--verde);}
+    .dieta-bloco.atencao h4{color:#92400E;}
+    .dieta-bloco ul{list-style:none;padding:0;}
+    .dieta-bloco li{font-size:.85rem;padding:.25rem 0;color:var(--marrom);}
+    .dieta-bloco.positivo li::before{content:'✅ ';}
+    .dieta-bloco.atencao li::before{content:'⚠️ ';}
+
+    .analise-texto{background:var(--creme);border-left:4px solid var(--terracota);border-radius:0 10px 10px 0;padding:1rem 1.25rem;font-size:.9rem;line-height:1.7;color:var(--marrom);margin:1.25rem 0;}
+
+    .grupos-bar{margin:1.25rem 0;}
+    .grupos-bar h4{font-size:.85rem;font-weight:700;color:var(--marrom-l);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.875rem;}
+    .barra-item{margin-bottom:.625rem;}
+    .barra-label{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.25rem;color:var(--marrom);}
+    .barra-track{height:8px;background:var(--creme-d);border-radius:4px;overflow:hidden;}
+    .barra-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+
+    /* Receita balanceadora */
+    .receita-balanceadora{background:linear-gradient(135deg,var(--verde-l),var(--creme));border:2px solid var(--verde);border-radius:12px;padding:1.25rem;margin-top:1.25rem;}
+    .receita-balanceadora-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+    .receita-balanceadora-header h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--verde);}
+    .receita-balanceadora-body{display:flex;gap:1rem;align-items:flex-start;}
+    .receita-bal-img{width:110px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;}
+    .receita-bal-info h4{font-family:'Playfair Display',serif;font-size:1rem;color:var(--marrom);margin-bottom:.25rem;}
+    .receita-bal-info p{font-size:.82rem;color:var(--marrom-l);line-height:1.5;margin-bottom:.5rem;}
+    .ingredientes-chave{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem;}
+    .ing-tag{background:white;border:1px solid var(--verde);color:var(--verde);font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:12px;}
+    .bal-links{display:flex;gap:.4rem;}
+
+    /* ══════════════════════════════════
+       RECOMENDAÇÕES
+    ══════════════════════════════════ */
+    .insight-box{background:linear-gradient(135deg,var(--dourado-l),var(--creme));border:2px solid var(--dourado);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.875rem;}
+    .insight-box .insight-emoji{font-size:2rem;flex-shrink:0;}
+    .insight-box p{font-family:'Playfair Display',serif;font-size:1rem;color:var(--marrom);font-style:italic;line-height:1.5;}
+
+    .grid-recomendacoes{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;}
+    @media(max-width:600px){.grid-recomendacoes{grid-template-columns:1fr;}}
+
+    .card-rec{background:var(--branco);border:2px solid var(--creme-d);border-radius:12px;overflow:hidden;transition:all .2s;}
+    .card-rec:hover{border-color:var(--dourado);transform:translateY(-2px);box-shadow:0 8px 20px rgba(212,168,83,.2);}
+    .card-rec-img{width:100%;height:150px;object-fit:cover;display:block;background:var(--creme-d);}
+    .card-rec-body{padding:1.1rem;}
+    .card-rec-badge{display:inline-block;background:var(--dourado-l);color:#92400E;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:.15rem .5rem;border-radius:4px;margin-bottom:.5rem;}
+    .card-rec-nome{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--marrom);margin-bottom:.3rem;line-height:1.3;}
+    .card-rec-desc{font-size:.82rem;color:var(--marrom-l);line-height:1.55;margin-bottom:.625rem;}
+    .card-rec-insights{background:var(--creme);border-radius:8px;padding:.625rem .75rem;margin-bottom:.75rem;}
+    .card-rec-insights p{font-size:.78rem;color:var(--marrom-l);line-height:1.5;margin-bottom:.2rem;}
+    .card-rec-insights p:last-child{margin-bottom:0;}
+    .card-rec-insights strong{color:var(--terracota);}
+    .card-rec-links{display:flex;gap:.4rem;}
+
+    /* ══════════════════════════════════
+       HISTÓRICO
+    ══════════════════════════════════ */
+    .historico-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+    @media(max-width:600px){.historico-stats{grid-template-columns:1fr 1fr;}}
+    .stat-box{background:var(--creme);border:1px solid var(--creme-d);border-radius:10px;padding:1rem;text-align:center;}
+    .stat-box .stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--terracota);}
+    .stat-box .stat-label{font-size:.75rem;color:var(--marrom-l);text-transform:uppercase;letter-spacing:.07em;margin-top:.2rem;}
+    .historico-lista{max-height:300px;overflow-y:auto;}
+    .historico-item{display:flex;align-items:center;gap:.875rem;padding:.75rem 0;border-bottom:1px solid var(--creme-d);}
+    .historico-item:last-child{border-bottom:none;}
+    .hist-numero{width:28px;height:28px;border-radius:50%;background:var(--terracota-l);color:var(--terracota);font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .hist-info{flex:1;}
+    .hist-nome{font-weight:700;font-size:.875rem;color:var(--marrom);}
+    .hist-meta{font-size:.75rem;color:var(--marrom-l);margin-top:.1rem;}
+    .hist-vezes{background:var(--terracota);color:white;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:10px;}
+    .btn-limpar{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;border-radius:8px;padding:.5rem 1rem;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Lato',sans-serif;}
+    .btn-limpar:hover{background:#DC2626;color:white;}
+
+    /* ── Utilitários ── */
+    .hidden{display:none!important;}
+    .empty-state{text-align:center;padding:2.5rem;color:var(--marrom-l);}
+    .empty-state .empty-emoji{font-size:2.5rem;margin-bottom:.75rem;}
+    .empty-state p{font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;}
+    .btn-acao{background:var(--terracota);color:white;border:none;border-radius:8px;padding:.65rem 1.35rem;font-family:'Lato',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.875rem;}
+    .btn-acao:hover{background:var(--terracota-dark);}
+    .btn-acao.verde{background:var(--verde);}
+    .btn-acao.verde:hover{background:#3A6347;}
+    .btn-acao.outline{background:transparent;border:2px solid var(--terracota);color:var(--terracota);}
+    .btn-acao.outline:hover{background:var(--terracota);color:white;}
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-brand">🍳 Chef Tino</div>
+  <div class="nav-links">
+    <button class="nav-btn ativo" onclick="mostrarSecao('busca')" id="nav-busca">🍽️ Receitas</button>
+    <button class="nav-btn" onclick="abrirDieta()" id="nav-dieta">
+      🥗 Dieta <span class="nav-badge" id="badge-dieta">!</span>
+    </button>
+    <button class="nav-btn" onclick="abrirRecomendacoes()" id="nav-rec">
+      ✨ Recomendações <span class="nav-badge" id="badge-rec">!</span>
+    </button>
+    <button class="nav-btn" onclick="abrirHistorico()" id="nav-hist">
+      📋 Histórico <span class="nav-badge visivel" id="badge-hist">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-tag">✨ Agente Culinário com IA + Memória</div>
+    <h1>Chef <em>Tino</em></h1>
+    <p class="header-sub">Receitas brasileiras · Dieta equilibrada · Recomendações personalizadas</p>
+    <div class="header-divider"></div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ════════ SEÇÃO: BUSCA ════════ -->
+  <div id="secao-busca">
+    <div class="card" id="busca-card">
+      <label class="search-label">O que você está com vontade de comer hoje?</label>
+      <p class="search-hint">Diga um ingrediente ou tipo de prato — a Chef Tino sugere receitas com imagens e vídeos!</p>
+      <div class="search-row">
+        <input type="text" class="search-input" id="input-desejo" placeholder="Ex: picanha, frango, peixe, costela..." autocomplete="off">
+        <button class="btn-buscar" id="btn-buscar" onclick="buscarSugestoes()">🍳 Sugerir</button>
+      </div>
+      <div class="inspiracoes">
+        <span class="inspiracoes-label">Inspirações:</span>
+        <span class="tag" onclick="usarTag('Picanha')">🥩 Picanha</span>
+        <span class="tag" onclick="usarTag('Peixe assado')">🐟 Peixe</span>
+        <span class="tag" onclick="usarTag('Frango caipira')">🍗 Frango</span>
+        <span class="tag" onclick="usarTag('Costela')">🥩 Costela</span>
+        <span class="tag" onclick="usarTag('Camarão')">🦐 Camarão</span>
+        <span class="tag" onclick="usarTag('Porco')">🐷 Porco</span>
+        <span class="tag" onclick="usarTag('Vegetariano')">🥦 Veggie</span>
+        <span class="tag" onclick="usarTag('Massa')">🍝 Massa</span>
+        <span class="tag" onclick="usarTag('Salmão')">🍣 Salmão</span>
+      </div>
+    </div>
+
+    <div class="loading" id="loading-busca">
+      <span class="panela">🍳</span>
+      <p id="loading-msg">A Chef Tino está preparando as sugestões...</p>
+    </div>
+
+    <div id="secao-sugestoes" class="hidden">
+      <h2 class="secao-titulo">Sugestões para <span id="desejo-titulo"></span></h2>
+      <div class="grid-sugestoes" id="grid-sugestoes"></div>
+    </div>
+
+    <div id="secao-receita" class="hidden">
+      <button class="btn-voltar" onclick="voltarSugestoes()">← Voltar às sugestões</button>
+      <div class="receita-container">
+        <div class="receita-hero">
+          <img id="receita-img" src="" alt="" onerror="this.src='https://source.unsplash.com/900x260/?food,meal'">
+          <div class="receita-hero-overlay"><h2 id="receita-titulo"></h2></div>
+        </div>
+        <div class="receita-links">
+          <span class="receita-links-label">🔗 Ver mais:</span>
+          <a id="link-youtube" href="#" target="_blank" class="btn-link-lg yt">▶ YouTube</a>
+          <a id="link-google"  href="#" target="_blank" class="btn-link-lg gg">🖼 Imagens</a>
+        </div>
+        <div class="receita-corpo" id="receita-corpo"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ SEÇÃO: DIETA ════════ -->
+  <div id="secao-dieta" class="hidden">
+    <h2 class="secao-titulo">🥗 Análise da Sua <span>Dieta</span></h2>
+
+    <div class="loading" id="loading-dieta">
+      <span class="panela">🥗</span>
+      <p>O Chef Tino está analisando seus hábitos alimentares...</p>
+    </div>
+
+    <div id="dieta-conteudo" class="hidden"></div>
+  </div>
+
+  <!-- ════════ SEÇÃO: RECOMENDAÇÕES ════════ -->
+  <div id="secao-recomendacoes" class="hidden">
+    <h2 class="secao-titulo">✨ <span>Recomendações</span> Personalizadas</h2>
+
+    <div class="loading" id="loading-rec">
+      <span class="panela">✨</span>
+      <p>O Chef Tino está aprendendo com suas escolhas...</p>
+    </div>
+
+    <div id="rec-conteudo" class="hidden"></div>
+  </div>
+
+  <!-- ════════ SEÇÃO: HISTÓRICO ════════ -->
+  <div id="secao-historico" class="hidden">
+    <h2 class="secao-titulo">📋 Seu <span>Histórico</span></h2>
+    <div id="historico-conteudo"></div>
+  </div>
+
+</main>
+
+<script>
+  // ── Estado global ──────────────────────────────────────────
+  let desejoAtual = '';
+  let sugestoesAtual = [];
+  let totalMemoria = 0;
+
+  // ── Inicialização ──────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    atualizarBadges();
+  });
+
+  async function atualizarBadges() {
+    try {
+      const res = await fetch('/memoria');
+      const d = await res.json();
+      totalMemoria = d.total || 0;
+      document.getElementById('badge-hist').textContent = totalMemoria;
+      if (totalMemoria > 0) document.getElementById('badge-hist').classList.add('visivel');
+      if (totalMemoria >= 2) document.getElementById('badge-dieta').classList.add('visivel');
+      if (totalMemoria >= 3) document.getElementById('badge-rec').classList.add('visivel');
+    } catch(e) {}
+  }
+
+  // ── Navegação ──────────────────────────────────────────────
+  function mostrarSecao(nome) {
+    var navIds = {'busca':'nav-busca','dieta':'nav-dieta','recomendacoes':'nav-rec','historico':'nav-hist'};
+    ['busca','dieta','recomendacoes','historico'].forEach(function(s) {
+      var sec = document.getElementById('secao-'+s);
+      var nav = document.getElementById(navIds[s]);
+      if (sec) sec.classList.add('hidden');
+      if (nav) nav.classList.remove('ativo');
+    });
+    var secEl = document.getElementById('secao-'+nome);
+    var navEl = document.getElementById(navIds[nome]);
+    if (secEl) secEl.classList.remove('hidden');
+    if (navEl) navEl.classList.add('ativo');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ── Busca de receitas ──────────────────────────────────────
+  function usarTag(t) { document.getElementById('input-desejo').value = t; buscarSugestoes(); }
+
+  async function buscarSugestoes() {
+    const desejo = document.getElementById('input-desejo').value.trim();
+    if (!desejo) { document.getElementById('input-desejo').focus(); return; }
+    desejoAtual = desejo;
+    mostrarSecao('busca');
+    esconder('secao-sugestoes'); esconder('secao-receita');
+    mostrarLoading('loading-busca', 'A Chef Tino está separando as sugestões mais saborosas...');
+    document.getElementById('btn-buscar').disabled = true;
+    try {
+      const d = await postJSON('/sugerir', {desejo});
+      if (d.sucesso) { sugestoesAtual = d.sugestoes; renderSugestoes(d.sugestoes, desejo); }
+      else alert('Erro: '+d.erro);
+    } catch(e) { alert('Erro de conexão: '+e); }
+    finally { esconder('loading-busca'); document.getElementById('btn-buscar').disabled = false; }
+  }
+
+  function renderSugestoes(sugestoes, desejo) {
+    document.getElementById('desejo-titulo').textContent = desejo;
+    const grid = document.getElementById('grid-sugestoes');
+    grid.innerHTML = '';
+    sugestoes.forEach(s => {
+      const difStyle = s.dificuldade==='Médio' ? 'style="background:#FFF3CD;color:#856404"'
+                     : s.dificuldade==='Avançado' ? 'style="background:#FFE0E0;color:#842029"' : '';
+      grid.innerHTML += `
+        <div class="card-sugestao">
+          <img class="card-img" src="${s.imagem}" alt="${s.nome}"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-img-placeholder" style="display:none">${s.emoji}</div>
+          <div class="card-body">
+            <div class="card-nome">${s.nome}</div>
+            <div class="card-desc">${s.descricao}</div>
+            <div class="card-meta">
+              <span class="meta-tag tempo">⏱ ${s.tempo}</span>
+              <span class="meta-tag" ${difStyle}>${s.dificuldade}</span>
+            </div>
+            <div class="card-links">
+              <a href="${s.youtube}" target="_blank" class="btn-link btn-yt" onclick="event.stopPropagation()">▶ YouTube</a>
+              <a href="${s.google}"  target="_blank" class="btn-link btn-gg" onclick="event.stopPropagation()">🖼 Fotos</a>
+              <button class="btn-link btn-receita" onclick="abrirReceita('${s.nome.replace(/'/g,"\\'")}')">Ver Receita →</button>
+            </div>
+          </div>
+        </div>`;
+    });
+    mostrar('secao-sugestoes');
+  }
+
+  async function abrirReceita(nome) {
+    esconder('secao-sugestoes');
+    mostrarLoading('loading-busca', `Preparando a receita de ${nome}...`);
+    try {
+      const d = await postJSON('/receita', {nome, desejo: desejoAtual});
+      if (d.sucesso) {
+        document.getElementById('receita-titulo').textContent = d.nome;
+        document.getElementById('receita-img').src = d.imagem;
+        document.getElementById('link-youtube').href = d.youtube;
+        document.getElementById('link-google').href = d.google;
+        document.getElementById('receita-corpo').innerHTML = mdParaHtml(d.receita);
+        esconder('loading-busca'); mostrar('secao-receita');
+        // Atualizar badges após registrar na memória
+        await atualizarBadges();
+        window.scrollTo({top:0, behavior:'smooth'});
+      } else { alert('Erro: '+d.erro); mostrar('secao-sugestoes'); }
+    } catch(e) { alert('Erro: '+e); mostrar('secao-sugestoes'); }
+    finally { esconder('loading-busca'); }
+  }
+
+  function voltarSugestoes() {
+    esconder('secao-receita');
+    if (sugestoesAtual.length) renderSugestoes(sugestoesAtual, desejoAtual);
+    else mostrar('secao-sugestoes');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ── Dieta Balanceada ───────────────────────────────────────
+  async function abrirDieta() {
+    mostrarSecao('dieta');
+    esconder('dieta-conteudo');
+    mostrar('loading-dieta');
+    try {
+      const d = await fetch('/analisar-dieta').then(r => r.json());
+      esconder('loading-dieta');
+      if (!d.sucesso) { renderDietaVazia(d.erro || 'Erro ao analisar.'); return; }
+      if (!d.suficiente) { renderDietaVazia(d.mensagem); return; }
+      renderDieta(d);
+    } catch(e) { esconder('loading-dieta'); renderDietaVazia('Erro de conexão.'); }
+  }
+
+  function renderDietaVazia(msg) {
+    const el = document.getElementById('dieta-conteudo');
+    el.innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-emoji">🥗</div>
+          <p>${msg}</p>
+          <button class="btn-acao" onclick="mostrarSecao('busca')">Escolher Receitas</button>
+        </div>
+      </div>`;
+    mostrar('dieta-conteudo');
+  }
+
+  function renderDieta(data) {
+    const a = data.analise;
+    const nota = a.nota_geral;
+    const corNota = nota >= 7.5 ? 'verde' : nota >= 5 ? 'amarelo' : 'vermelho';
+    const grupos = data.grupos;
+    const total = Object.values(grupos).reduce((s,v) => s+v, 0) || 1;
+
+    const coresGrupos = {
+      proteinas_vermelhas:'#EF4444', proteinas_brancas:'#F59E0B',
+      frutos_do_mar:'#3B82F6', vegetariano:'#10B981',
+      massa_carboidrato:'#8B5CF6', outros:'#6B7280'
+    };
+
+    const barras = Object.entries(grupos).map(([k,v]) => {
+      const pct = Math.round(v/total*100);
+      const label = k.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase());
+      return `
+        <div class="barra-item">
+          <div class="barra-label"><span>${label}</span><span>${v}x · ${pct}%</span></div>
+          <div class="barra-track">
+            <div class="barra-fill" style="width:${pct}%;background:${coresGrupos[k]||'#999'}"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    const positivosHtml = (a.pontos_positivos||[]).map(p=>`<li>${p}</li>`).join('');
+    const atencaoHtml   = (a.pontos_atencao||[]).map(p=>`<li>${p}</li>`).join('');
+
+    let balHtml = '';
+    const rb = a.receita_balanceadora;
+    if (rb && rb.necessaria) {
+      const ings = (rb.ingredientes_chave||[]).map(i=>`<span class="ing-tag">${i}</span>`).join('');
+      balHtml = `
+        <div class="receita-balanceadora">
+          <div class="receita-balanceadora-header">
+            <span style="font-size:1.75rem">🌿</span>
+            <div>
+              <h3>Receita Sugerida para Equilibrar</h3>
+              <p style="font-size:.8rem;color:var(--marrom-l);margin-top:.15rem">${rb.justificativa||''}</p>
+            </div>
+          </div>
+          <div class="receita-balanceadora-body">
+            <img class="receita-bal-img" src="${rb.imagem||''}" alt="${rb.nome}"
+                 onerror="this.style.display='none'">
+            <div class="receita-bal-info">
+              <h4>${rb.emoji||'🥗'} ${rb.nome}</h4>
+              <p>${rb.descricao||''}</p>
+              <div class="ingredientes-chave">${ings}</div>
+              <div class="bal-links">
+                <a href="${rb.youtube||'#'}" target="_blank" class="btn-link btn-yt">▶ YouTube</a>
+                <a href="${rb.google||'#'}"  target="_blank" class="btn-link btn-gg">🖼 Imagens</a>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    document.getElementById('dieta-conteudo').innerHTML = `
+      <div class="card">
+        <div class="dieta-header">
+          <div class="nota-circulo ${corNota}">
+            ${nota.toFixed(1)}<span>/10</span>
+          </div>
+          <div class="dieta-status">
+            <h3>${a.emoji_status||''} ${a.status||'Analisado'}</h3>
+            <p>Baseado em ${data.total_refeicoes} refeição(ões) registrada(s)</p>
+          </div>
+        </div>
+
+        <div class="analise-texto">${a.analise_detalhada||''}</div>
+
+        <div class="dieta-grid">
+          <div class="dieta-bloco positivo">
+            <h4>✅ Pontos Positivos</h4>
+            <ul>${positivosHtml}</ul>
+          </div>
+          <div class="dieta-bloco atencao">
+            <h4>⚠️ Atenção</h4>
+            <ul>${atencaoHtml}</ul>
+          </div>
+        </div>
+
+        <div class="grupos-bar">
+          <h4>Distribuição por Grupo Alimentar</h4>
+          ${barras}
+        </div>
+
+        ${balHtml}
+      </div>`;
+    mostrar('dieta-conteudo');
+  }
+
+  // ── Recomendações ──────────────────────────────────────────
+  async function abrirRecomendacoes() {
+    mostrarSecao('recomendacoes');
+    esconder('rec-conteudo');
+    mostrar('loading-rec');
+    try {
+      const d = await fetch('/recomendacoes').then(r => r.json());
+      esconder('loading-rec');
+      if (!d.sucesso) { renderRecVazia(d.erro||'Erro ao gerar recomendações.'); return; }
+      if (!d.suficiente) { renderRecVazia(d.mensagem); return; }
+      renderRecomendacoes(d);
+    } catch(e) { esconder('loading-rec'); renderRecVazia('Erro de conexão.'); }
+  }
+
+  function renderRecVazia(msg) {
+    const el = document.getElementById('rec-conteudo');
+    el.innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-emoji">✨</div>
+          <p>${msg}</p>
+          <button class="btn-acao" onclick="mostrarSecao('busca')">Escolher Receitas</button>
+        </div>
+      </div>`;
+    mostrar('rec-conteudo');
+  }
+
+  function renderRecomendacoes(data) {
+    const topHtml = (data.top_pratos||[]).map(([n,c]) =>
+      `<span class="meta-tag" style="font-size:.75rem">${n} <strong>(${c}x)</strong></span>`
+    ).join('');
+
+    const cardsHtml = (data.recomendacoes||[]).map(r => `
+      <div class="card-rec">
+        <img class="card-rec-img" src="${r.imagem}" alt="${r.nome}"
+             onerror="this.style.display='none'">
+        <div class="card-rec-body">
+          <span class="card-rec-badge">✨ Recomendação IA</span>
+          <div class="card-meta" style="margin-bottom:.5rem">
+            <span class="meta-tag tempo">⏱ ${r.tempo}</span>
+            <span class="meta-tag">${r.dificuldade}</span>
+          </div>
+          <div class="card-rec-nome">${r.emoji} ${r.nome}</div>
+          <div class="card-rec-desc">${r.descricao}</div>
+          <div class="card-rec-insights">
+            <p>❤️ <strong>Por que você vai amar:</strong> ${r.por_que_voce_vai_amar}</p>
+            <p>🌟 <strong>O que é novo:</strong> ${r.novidade}</p>
+          </div>
+          <div class="card-rec-links">
+            <a href="${r.youtube}" target="_blank" class="btn-link btn-yt">▶ YouTube</a>
+            <a href="${r.google}"  target="_blank" class="btn-link btn-gg">🖼 Imagens</a>
+          </div>
+        </div>
+      </div>`
+    ).join('');
+
+    document.getElementById('rec-conteudo').innerHTML = `
+      <div class="insight-box">
+        <span class="insight-emoji">🧠</span>
+        <p>"${data.insight}"</p>
+      </div>
+      ${topHtml ? `<div style="margin-bottom:1.25rem"><p style="font-size:.8rem;color:var(--marrom-l);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">Suas favoritas:</p><div style="display:flex;flex-wrap:wrap;gap:.4rem">${topHtml}</div></div>` : ''}
+      <div class="grid-recomendacoes">${cardsHtml}</div>`;
+    mostrar('rec-conteudo');
+  }
+
+  // ── Histórico ──────────────────────────────────────────────
+  async function abrirHistorico() {
+    mostrarSecao('historico');
+    try {
+      const d = await fetch('/memoria').then(r => r.json());
+      renderHistorico(d);
+    } catch(e) { document.getElementById('historico-conteudo').innerHTML='<p>Erro ao carregar histórico.</p>'; }
+  }
+
+  function renderHistorico(d) {
+    if (d.total === 0) {
+      document.getElementById('historico-conteudo').innerHTML = `
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-emoji">📋</div>
+            <p>Nenhuma receita selecionada ainda. Comece escolhendo uma receita!</p>
+            <button class="btn-acao" onclick="mostrarSecao('busca')">Escolher Receitas</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const grupos = d.grupos || {};
+    const total = Object.values(grupos).reduce((s,v)=>s+v,0)||1;
+    const dominante = Object.entries(grupos).sort((a,b)=>b[1]-a[1])[0];
+    const dominanteLabel = dominante ? dominante[0].replace(/_/g,' ') : '—';
+
+    const top3Html = (d.top_3||[]).map((t,i) => `
+      <div class="historico-item">
+        <div class="hist-numero">#${i+1}</div>
+        <div class="hist-info">
+          <div class="hist-nome">${t.nome}</div>
+          <div class="hist-meta">Grupo: ${classificarGrupoFront(t.nome)}</div>
+        </div>
+        <span class="hist-vezes">${t.vezes}x</span>
+      </div>`).join('');
+
+    document.getElementById('historico-conteudo').innerHTML = `
+      <div class="card">
+        <div class="historico-stats">
+          <div class="stat-box">
+            <div class="stat-num">${d.total}</div>
+            <div class="stat-label">Receitas salvas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">${Object.keys(d.top_3||{}).length || (d.top_3||[]).length}</div>
+            <div class="stat-label">Receitas únicas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="font-size:1.1rem;padding-top:.3rem">${dominanteLabel}</div>
+            <div class="stat-label">Grupo favorito</div>
+          </div>
+        </div>
+
+        <div class="card-header-row">
+          <h2>🏆 Mais Escolhidas</h2>
+          <button class="btn-limpar" onclick="limparMemoria()">🗑️ Limpar histórico</button>
+        </div>
+
+        <div class="historico-lista">${top3Html || '<p style="color:var(--marrom-l);font-size:.875rem">Nenhuma receita ainda.</p>'}</div>
+
+        ${d.ultimo ? `<p style="font-size:.78rem;color:var(--marrom-l);margin-top:1rem;text-align:right">Última: <strong>${d.ultimo.nome}</strong> em ${d.ultimo.data}</p>` : ''}
+
+        <div style="display:flex;gap:.75rem;margin-top:1.25rem;flex-wrap:wrap;">
+          <button class="btn-acao verde" onclick="abrirDieta()">🥗 Ver Análise de Dieta</button>
+          <button class="btn-acao" onclick="abrirRecomendacoes()">✨ Ver Recomendações</button>
+        </div>
+      </div>`;
+  }
+
+  async function limparMemoria() {
+    if (!confirm('Limpar todo o histórico de receitas?')) return;
+    await fetch('/limpar-memoria', {method:'POST'});
+    await atualizarBadges();
+    abrirHistorico();
+  }
+
+  // ── Utilitários ────────────────────────────────────────────
+  function classificarGrupoFront(nome) {
+    const n = nome.toLowerCase();
+    if (['picanha','costela','fraldinha','carne','bife','bacon'].some(p=>n.includes(p))) return 'Proteína Vermelha';
+    if (['frango','peru','pato'].some(p=>n.includes(p))) return 'Proteína Branca';
+    if (['peixe','salmão','atum','camarão','tilápia'].some(p=>n.includes(p))) return 'Frutos do Mar';
+    if (['vegano','vegetariano','legume','cogumelo','tofu'].some(p=>n.includes(p))) return 'Vegetariano';
+    if (['massa','macarrão','risoto','arroz','nhoque'].some(p=>n.includes(p))) return 'Massas/Carboidrato';
+    return 'Outros';
+  }
+
+  function mdParaHtml(md) {
+    return md
+      .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+      .replace(/^### (.+)$/gm,'<h3 style="font-family:\'Playfair Display\',serif;font-size:1rem;margin:1rem 0 .4rem;color:var(--marrom)">$1</h3>')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g,'<em>$1</em>')
+      .replace(/^- (.+)$/gm,'<li>$1</li>')
+      .replace(/^(\d+)\. (.+)$/gm,'<li><strong>$1.</strong> $2</li>')
+      .replace(/(<li>[\s\S]*?<\/li>)/g,'<ul>$1</ul>')
+      .replace(/<\/ul>\s*<ul>/g,'')
+      .replace(/\n\n/g,'</p><p>')
+      .replace(/^([^<\n].+[^>])$/gm,'<p>$1</p>');
+  }
+
+  async function postJSON(url, body) {
+    const r = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return r.json();
+  }
+
+  function mostrar(id) { document.getElementById(id).classList.remove('hidden'); }
+  function esconder(id) { document.getElementById(id).classList.add('hidden'); }
+  function mostrarLoading(id, msg) {
+    if (msg) document.getElementById('loading-msg') && (document.getElementById('loading-msg').textContent = msg);
+    mostrar(id);
+  }
+
+  document.getElementById('input-desejo').addEventListener('keydown', e => {
+    if (e.key === 'Enter') buscarSugestoes();
+  });
+</script>
+</body>
+</html>
